@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="hero-icon">
+            <i class="bi bi-folder2-open"></i>
+        </div>
+        <h1 class="hero-title">GestionDocs</h1>
+        <p class="hero-subtitle">Système de gestion documentaire administratif pour enseignants</p>
+        <div class="hero-actions">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    .hero-content {
+        text-align: center;
+        max-width: 480px;
+    }
+    .hero-icon {
+        width: 96px;
+        height: 96px;
+        background: linear-gradient(135deg, var(--color-accent-orange) 0%, #c46a4d 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        font-size: 2.75rem;
+        color: white;
+        box-shadow: 0 20px 40px -10px rgba(217, 119, 87, 0.4);
+        animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--color-accent-orange) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .hero-subtitle {
+        font-size: 1.125rem;
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+    }
+    .hero-actions .btn {
+        padding: 0.875rem 2rem;
+    }
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 2.25rem;
+        }
+        .hero-icon {
+            width: 80px;
+            height: 80px;
+            font-size: 2.25rem;
+        }
+    }
+</style>

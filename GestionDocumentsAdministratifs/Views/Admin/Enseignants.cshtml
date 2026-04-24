@@ -1,0 +1,107 @@
+@model IEnumerable<GestionDocuments.Models.Enseignant>
+@{
+    ViewData["Title"] = "Gestion des enseignants";
+}
+
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">
+                <i class="bi bi-people me-2"></i>Enseignants
+            </h1>
+            <p class="page-subtitle">Gérez les comptes enseignants du système</p>
+        </div>
+        <a asp-action="AjouterEnseignant" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Ajouter un enseignant
+        </a>
+    </div>
+</div>
+
+<div class="card card-elevated fade-in">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom complet</th>
+                        <th>Email</th>
+                        <th>Département</th>
+                        <th>Grade</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr class="fade-in">
+                            <td>
+                                <code class="matricule">@e.Matricule</code>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar-sm">@e.Nom[0]</div>
+                                    <span class="ms-2">@e.Nom @e.Prenom</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@e.User?.Email</td>
+                            <td>@e.Departement</td>
+                            <td><span class="badge bg-info">@e.Grade</span></td>
+                            <td class="text-center">
+                                <a asp-action="ModifierEnseignant" asp-route-id="@e.Id"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="SupprimerEnseignant" asp-route-id="@e.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Supprimer cet enseignant ?')">
+                                    <button class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        margin-bottom: 0;
+    }
+    .matricule {
+        background: var(--bg-secondary);
+        padding: 0.375rem 0.625rem;
+        border-radius: 6px;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        border: 1px solid var(--color-light-gray);
+    }
+    .user-avatar-sm {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--color-accent-orange) 0%, #c46a4d 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+</style>

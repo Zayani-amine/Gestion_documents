@@ -1,0 +1,92 @@
+@model IEnumerable<GestionDocuments.Models.TypeDocument>
+@{
+    ViewData["Title"] = "Types de documents";
+}
+
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">
+                <i class="bi bi-tags me-2"></i>Types de documents
+            </h1>
+            <p class="page-subtitle">Gérez les catégories de documents administratifs</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Ajouter
+        </a>
+    </div>
+</div>
+
+<div class="card card-elevated fade-in">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Libellé</th>
+                        <th>Description</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr class="fade-in">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="type-icon">
+                                        <i class="bi bi-tag"></i>
+                                    </div>
+                                    <span class="ms-2 fw-medium">@t.Libelle</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@t.Description</td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@t.Id"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@t.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Supprimer ce type ?')">
+                                    <button class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        margin-bottom: 0;
+    }
+    .type-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-accent-orange);
+        font-size: 0.875rem;
+    }
+</style>

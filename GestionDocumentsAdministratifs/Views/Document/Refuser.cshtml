@@ -1,0 +1,103 @@
+@model GestionDocuments.Models.ViewModels.ValiderDocumentViewModel
+@{
+    ViewData["Title"] = "Refuser le document";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card card-elevated border-danger fade-in">
+            <div class="card-header bg-danger text-white">
+                <div class="d-flex align-items-center">
+                    <div class="header-icon">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div>
+                        <h2 class="header-title mb-0">Refuser le document</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="document-preview mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="doc-icon">
+                            <i class="bi bi-file-earmark"></i>
+                        </div>
+                        <div class="ms-3">
+                            <div class="doc-title">@Model.TitreDocument</div>
+                            <div class="doc-meta">
+                                <i class="bi bi-person me-1"></i>@Model.EnseignantNom
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="Refuser" method="post">
+                    <input type="hidden" asp-for="DocumentId" />
+                    <input type="hidden" asp-for="TitreDocument" />
+                    <input type="hidden" asp-for="EnseignantNom" />
+
+                    <div class="mb-4">
+                        <label asp-for="MotifRefus" class="form-label">
+                            Motif de refus <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="MotifRefus" class="form-control" rows="4"
+                                  placeholder="Expliquez la raison du refus..."
+                                  style="border-color: var(--color-danger);"></textarea>
+                        <span asp-validation-for="MotifRefus" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-circle me-2"></i>Confirmer le refus
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header.bg-danger {
+        background: linear-gradient(135deg, #c45b4a 0%, #a84d3f 100%) !important;
+    }
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1.25rem;
+    }
+    .document-preview {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 1.25rem;
+        border: 1px solid var(--color-light-gray);
+    }
+    .doc-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--bg-card);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-accent-orange);
+        font-size: 1.25rem;
+    }
+    .doc-title {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    .doc-meta {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+</style>

@@ -1,0 +1,170 @@
+@model IEnumerable<GestionDocuments.Models.Notification>
+@{
+    ViewData["Title"] = "Mes notifications";
+}
+
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title">
+            <i class="bi bi-bell me-2"></i>Mes notifications
+        </h1>
+        <p class="page-subtitle">Suivez l'état de vos documents</p>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card card-elevated fade-in">
+        <div class="card-body">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-bell-slash"></i>
+                </div>
+                <h3>Aucune notification</h3>
+                <p>Vous n'avez pas encore reçu de notifications.</p>
+                <a asp-controller="Document" asp-action="Index" class="btn btn-primary mt-3">
+                    Voir mes documents
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card card-elevated fade-in">
+        <div class="list-group list-group-flush">
+            @foreach (var n in Model)
+            {
+                <div class="notification-item @(n.Lu ? "" : "unread")">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="notification-icon @(GetNotificationClass(n.Message))">
+                            <i class="bi @GetNotificationIcon(n.Message)"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    @if (!n.Lu)
+                                    {
+                                        <span class="badge bg-primary mb-2">Nouveau</span>
+                                    }
+                                    <p class="notification-text @(n.Lu ? "" : "fw-medium")">
+                                        @n.Message
+                                    </p>
+                                    <small class="notification-time">
+                                        <i class="bi bi-clock me-1"></i>@n.DateEnvoi.ToString("dd MMMM yyyy à HH:mm")
+                                    </small>
+                                </div>
+                                @if (n.DocumentId.HasValue)
+                                {
+                                    <a asp-controller="Document" asp-action="Details"
+                                       asp-route-id="@n.DocumentId" class="btn btn-sm btn-outline-secondary"
+                                       title="Voir le document">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@functions {
+    string GetNotificationClass(string message)
+    {
+        if (message.Contains("validé")) return "success";
+        if (message.Contains("refusé")) return "danger";
+        return "warning";
+    }
+
+    string GetNotificationIcon(string message)
+    {
+        if (message.Contains("validé")) return "bi-check-circle";
+        if (message.Contains("refusé")) return "bi-x-circle";
+        return "bi-info-circle";
+    }
+}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        margin-bottom: 0;
+    }
+    .notification-item {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--color-light-gray);
+        transition: background var(--transition-fast);
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background: var(--bg-secondary);
+    }
+    .notification-item.unread {
+        background: rgba(106, 155, 204, 0.05);
+    }
+    .notification-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.125rem;
+        flex-shrink: 0;
+    }
+    .notification-icon.success {
+        background: rgba(120, 140, 93, 0.15);
+        color: var(--color-accent-green);
+    }
+    .notification-icon.danger {
+        background: rgba(196, 91, 74, 0.15);
+        color: var(--color-danger);
+    }
+    .notification-icon.warning {
+        background: rgba(217, 119, 87, 0.15);
+        color: var(--color-accent-orange);
+    }
+    .notification-text {
+        color: var(--text-primary);
+        margin-bottom: 0.375rem;
+        line-height: 1.5;
+    }
+    .notification-time {
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+    }
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: var(--text-muted);
+        font-size: 2.5rem;
+    }
+    .empty-state h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+    .empty-state p {
+        color: var(--text-muted);
+        margin-bottom: 0;
+    }
+</style>

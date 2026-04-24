@@ -1,0 +1,200 @@
+@model GestionDocuments.Models.ViewModels.DocumentViewModel
+@{
+    ViewData["Title"] = "Documents";
+    var documents = ViewBag.Documents as IEnumerable<GestionDocuments.Models.Document>;
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">
+                <i class="bi bi-files me-2"></i>
+                @(isAdmin ? "Tous les documents" : "Mes documents")
+            </h1>
+            <p class="page-subtitle">Gérez et suivez vos documents administratifs</p>
+        </div>
+        @if (!isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>Déposer un document
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="card card-elevated mb-4 fade-in">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input asp-for="Recherche" class="form-control"
+                           placeholder="Rechercher par titre@(isAdmin ? " ou enseignant" : "")..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select asp-for="FiltreType" asp-items="Model.TypesDocuments" class="form-select">
+                    <option value="">— Tous les types —</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select asp-for="FiltreStatut" asp-items="Model.FiltreStatuts" class="form-select">
+                    <option value="">— Tous les statuts —</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-funnel me-1"></i>Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tableau -->
+<div class="card card-elevated fade-in">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Type</th>
+                        @if (isAdmin)
+                        {
+                            <th>Enseignant</th>
+                        }
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (documents != null && documents.Any())
+                    {
+                        foreach (var doc in documents)
+                        {
+                            <tr class="fade-in">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="doc-icon">
+                                            <i class="bi bi-file-earmark"></i>
+                                        </div>
+                                        <div class="ms-3">
+                                            <span class="doc-title">@doc.Titre</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-secondary">@doc.TypeDocument?.Libelle</span></td>
+                                @if (isAdmin)
+                                {
+                                    <td class="text-muted">
+                                        @doc.Enseignant?.Nom @doc.Enseignant?.Prenom
+                                    </td>
+                                }
+                                <td class="text-muted">@doc.DateDepot.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @{
+                                        var (badgeClass, icon, label) = doc.Statut switch
+                                        {
+                                            GestionDocuments.Models.StatutDocument.Valide => ("bg-success", "bi-check-circle", "Validé"),
+                                            GestionDocuments.Models.StatutDocument.Refuse => ("bg-danger", "bi-x-circle", "Refusé"),
+                                            _ => ("bg-warning", "bi-hourglass-split", "En attente")
+                                        };
+                                    }
+                                    <span class="badge @badgeClass">
+                                        <i class="bi @icon me-1"></i>@label
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@doc.Id"
+                                       class="btn btn-sm btn-outline-secondary" title="Détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Telecharger" asp-route-id="@doc.Id"
+                                       class="btn btn-sm btn-outline-primary" title="Télécharger">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    @if (isAdmin && doc.Statut == GestionDocuments.Models.StatutDocument.EnAttente)
+                                    {
+                                        <form asp-action="Valider" asp-route-id="@doc.Id"
+                                              method="post" class="d-inline">
+                                            <button class="btn btn-sm btn-success" title="Valider">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                        <a asp-action="Refuser" asp-route-id="@doc.Id"
+                                           class="btn btn-sm btn-danger" title="Refuser">
+                                            <i class="bi bi-x-lg"></i>
+                                        </a>
+                                    }
+                                    @if (!isAdmin)
+                                    {
+                                        <form asp-action="Supprimer" asp-route-id="@doc.Id"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('Supprimer ce document ?')">
+                                            <button class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@(isAdmin ? 6 : 5)" class="text-center py-5">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <p>Aucun document trouvé</p>
+                                    @if (!isAdmin)
+                                    {
+                                        <a asp-action="Create" class="btn btn-primary mt-2">
+                                            <i class="bi bi-plus-circle me-1"></i>Déposer votre premier document
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        margin-bottom: 0;
+    }
+    .doc-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--bg-secondary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-accent-orange);
+        font-size: 1.125rem;
+    }
+    .doc-title {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+</style>
